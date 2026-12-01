@@ -3,7 +3,10 @@ package com.employeeConsumer.controller;
 
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.client.ServiceInstance;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,13 +25,17 @@ public class ConsumerWebClient {
 
     private static final String URL =
             "/employeemanagement/v1/employees";
+   
+      DiscoveryClient ds;
 
     // Create WebClient directly in constructor
-    public ConsumerWebClient(
-            @Value("${employee.service.base-url}") String baseUrl) {
+    public ConsumerWebClient(DiscoveryClient ds) {
+    		this.ds=ds;
+    	   List<ServiceInstance> ll =   ds.getInstances("EMPLOYEEMANAGEMENT");
+    	   ServiceInstance ss = ll.get(0);
 
         this.webClient = WebClient.builder()
-                .baseUrl(baseUrl)
+                .baseUrl(ss.getUri().toString())
                 .build();
     }
 
