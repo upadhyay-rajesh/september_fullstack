@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.ServiceInstance;
 import org.springframework.cloud.client.discovery.DiscoveryClient;
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.context.annotation.Bean;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -20,24 +22,33 @@ import com.employeeConsumer.dto.Employee;
 @CrossOrigin("*")
 @RequestMapping("v1/consumer")
 public class ConsumerWebClient {
-
-    private final WebClient webClient;
+	
+    private WebClient webClient;
 
     private static final String URL =
             "/employeemanagement/v1/employees";
    
-      DiscoveryClient ds;
+     // DiscoveryClient ds;
 
     // Create WebClient directly in constructor
-    public ConsumerWebClient(DiscoveryClient ds) {
-    		this.ds=ds;
-    	   List<ServiceInstance> ll =   ds.getInstances("EMPLOYEEMANAGEMENT");
-    	   ServiceInstance ss = ll.get(0);
+      
+   /* public ConsumerWebClient(@LoadBalanced WebClient.Builder webClientBuilder) {
+    		//this.ds=ds;
+    	  // List<ServiceInstance> ll =   ds.getInstances("EMPLOYEEMANAGEMENT");
+    	  // ServiceInstance ss = ll.get(0);
 
-        this.webClient = WebClient.builder()
-                .baseUrl(ss.getUri().toString())
+    	   this.webClient = webClientBuilder
+                   .baseUrl("http://EMPLOYEEMANAGEMENT")
+                   .build();
+    }*/
+    public ConsumerWebClient(WebClient.Builder webClientBuilder) {
+        this.webClient = webClientBuilder
+                .baseUrl("http://EMPLOYEEMANAGEMENT")
                 .build();
+        
     }
+    
+    
 
     // GET ALL EMPLOYEES
     @GetMapping
